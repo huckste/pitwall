@@ -48,6 +48,39 @@ func MapSeasonDriver(d ocb.SeasonDriver, series Series) db.Driver {
 	}
 }
 
+func MapSeasonDriverStats(d ocb.SeasonDriver, series Series, year int) db.DriverSeasonStats {
+	var teamName *string
+	best := 0
+
+	for _, t := range d.Teams {
+		for _, round := range t.ParticipationRounds {
+			if round > best {
+				best = round
+				teamName = &t.Name
+			}
+		}
+	}
+
+	return db.DriverSeasonStats{
+		OCBDriverID: d.ID,
+		Series:      string(series),
+		Year:        year,
+		TeamName:    teamName,
+		Position:    d.Position,
+		Points:      d.TotalPoints,
+		Starts:      d.RaceStarts,
+		Wins:        d.RaceWins,
+		Podiums:     d.RacePodiums,
+		Poles:       d.PolePositions,
+		Top5:        d.TopFiveFinishes,
+		Top10:       d.TopTenFinishes,
+		BestFinish:  d.BestRaceFinish,
+		AvgFinish:   d.AvgRaceFinishingPosition,
+		DNFs:        d.DNFs,
+		FastestLaps: d.FastestLaps,
+	}
+}
+
 func MapSeasonTeam(t ocb.SeasonTeam, series Series) db.Team {
 	shortName := t.Name
 	if t.ShortName != nil {

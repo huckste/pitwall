@@ -52,17 +52,30 @@ type Driver struct {
 }
 
 type SeasonDriver struct {
-	ID        string             `json:"id"`
-	FirstName string             `json:"firstName"`
-	LastName  string             `json:"lastName"`
-	Number    *int               `json:"number"`
-	Country   Country            `json:"country"`
-	Teams     []SeasonDriverTeam `json:"teams"`
+	ID                       string             `json:"id"`
+	FirstName                string             `json:"firstName"`
+	LastName                 string             `json:"lastName"`
+	Number                   *int               `json:"number"`
+	Country                  Country            `json:"country"`
+	Teams                    []SeasonDriverTeam `json:"teams"`
+	Position                 *int               `json:"position"`
+	TotalPoints              float64            `json:"totalPoints"`
+	RaceStarts               int                `json:"raceStarts"`
+	RaceWins                 int                `json:"raceWins"`
+	RacePodiums              int                `json:"racePodiums"`
+	PolePositions            int                `json:"polePositions"`
+	TopFiveFinishes          int                `json:"topFiveFinishes"`
+	TopTenFinishes           int                `json:"topTenFinishes"`
+	BestRaceFinish           *int               `json:"bestRaceFinish"`
+	AvgRaceFinishingPosition *float64           `json:"avgRaceFinishingPosition"`
+	DNFs                     int                `json:"dnfs"`
+	FastestLaps              int                `json:"fastestLaps"`
 }
 
 type SeasonDriverTeam struct {
 	ID                  string `json:"id"`
 	ParticipationRounds []int  `json:"participationRounds"`
+	Name                string `json:"name"`
 }
 
 type SeasonTeam struct {
@@ -82,6 +95,11 @@ type eventsResponse struct {
 
 type seasonsResponse struct {
 	Data []Season `json:"data"`
+	Meta pageMeta `json:"meta"`
+}
+
+type pageMeta struct {
+	TotalPages int `json:"totalPages"`
 }
 
 type ResultDriver struct {

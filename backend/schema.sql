@@ -67,6 +67,26 @@ CREATE TABLE results (
   laps INT,
   UNIQUE (session_id, driver_id)
 );
+
+CREATE TABLE driver_season_stats (
+  ocb_driver_id TEXT NOT NULL,
+  series TEXT NOT NULL,
+  year INT NOT NULL,
+  team_name TEXT,
+  position INT,
+  points NUMERIC,
+  starts INT,
+  wins INT,
+  podiums INT,
+  poles INT, 
+  top5  INT,
+  top10 INT,
+  best_finish INT,
+  avg_finish NUMERIC,
+  dnfs INT,
+  fastest_laps INT,
+  PRIMARY KEY (ocb_driver_id, series, year)
+);
   
 
 

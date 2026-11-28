@@ -14,6 +14,7 @@ import (
 func main() {
 	seriesFlag := flag.String("series", "formula1", "OCB series slug")
 	yearFlag := flag.Int("year", 2025, "season year")
+	statsFlag := flag.Bool("stats", false, "sync per-season driver stats for all seasons")
 	flag.Parse()
 
 	series := models.Series(*seriesFlag)
@@ -33,7 +34,13 @@ func main() {
 	defer pool.Close()
 	log.Printf("backfill connected to db, ready to go")
 
-	if err := ingest.SyncSeason(ctx, pool, series, year); err != nil {
-		log.Fatal(err)
+	if *statsFlag {
+		if err := ingest.SyncSeasonStats(ctx, pool, series); err != nil {
+			log.Fatal(err)
+		}
+	} else {
+		if err := ingest.SyncSeason(ctx, pool, series, year); err != nil {
+			log.Fatal(err)
+		}
 	}
 }

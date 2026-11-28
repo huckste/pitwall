@@ -66,6 +66,25 @@ type Result struct {
 	Status       string
 }
 
+type DriverSeasonStats struct {
+	OCBDriverID string
+	Series      string
+	Year        int
+	TeamName    *string
+	Position    *int
+	Points      float64
+	Starts      int
+	Wins        int
+	Podiums     int
+	Poles       int
+	Top5        int
+	Top10       int
+	BestFinish  *int
+	AvgFinish   *float64
+	DNFs        int
+	FastestLaps int
+}
+
 func UpsertTeam(ctx context.Context, pool *pgxpool.Pool, t Team) error {
 	_, err := pool.Exec(ctx, `
 		INSERT INTO teams (ocb_id, series, name, short_name, full_name)
@@ -177,5 +196,47 @@ func MarkResultsFetched(ctx context.Context, pool *pgxpool.Pool, sessionOCBID st
 	_, err := pool.Exec(ctx, `
 		UPDATE sessions SET results_fetched_at = now() WHERE ocb_id = $1
 		`, sessionOCBID)
+	return err
+}
+
+func UpsertSeasonStats(ctx context.Context, pool *pgxpool.Pool, s DriverSeasonStats) error {
+	_, err := pool.Exec(ctx, `
+		INSERT INTO driver_season_stats (
+			ocb_driver_id, 
+			series, 
+			year, 
+			team_name, 
+			position, 
+			points, 
+			starts, 
+			wins, 
+			podiums, 
+			poles, 
+			top5, 	
+			top10, 
+			best_finish, 
+			avg_finish, 
+			dnfs, 
+			fastest_laps)
+		SELECT $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16
+		WHERE EXISTS (SELECT 1 FROM drivers WHERE ocb_id = $1)
+		ON CONFLICT (ocb_driver_id, series, year) DO UPDATE
+		SET	team_name = EXCLUDED.team_name,
+    	position    = EXCLUDED.position,
+    	points      = EXCLUDED.points,
+    	starts      = EXCLUDED.starts,
+    	wins        = EXCLUDED.wins,
+    	podiums     = EXCLUDED.podiums,
+    	poles       = EXCLUDED.poles,
+    	top5        = EXCLUDED.top5,
+    	top10       = EXCLUDED.top10,
+    	best_finish = EXCLUDED.best_finish,
+    	avg_finish  = EXCLUDED.avg_finish,
+    	dnfs        = EXCLUDED.dnfs,
+    	fastest_laps = EXCLUDED.fastest_laps
+		`, s.OCBDriverID, s.Series, s.Year, s.TeamName, s.Position, s.Points,
+		s.Starts, s.Wins, s.Podiums, s.Poles, s.Top5, s.Top10,
+		s.BestFinish, s.AvgFinish, s.DNFs, s.FastestLaps)
+
 	return err
 }

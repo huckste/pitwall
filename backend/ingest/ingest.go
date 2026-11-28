@@ -12,6 +12,35 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
+func SyncSeasonStats(ctx context.Context, pool *pgxpool.Pool, series models.Series) error {
+	seasons, err := ocb.FetchSeasons(string(series))
+	if err != nil {
+		return err
+	}
+
+	for _, s := range seasons {
+		time.Sleep(1100 * time.Millisecond)
+
+		drivers, err := ocb.FetchSeasonDrivers(string(series), s.ID)
+		if err != nil {
+			log.Printf("skip %s %d: %v\n", series, s.Year, err)
+			continue
+		}
+
+		for _, d := range drivers {
+			stats := models.MapSeasonDriverStats(d, series, s.Year)
+
+			if err := db.UpsertSeasonStats(ctx, pool, stats); err != nil {
+				return err
+			}
+		}
+
+		log.Printf("%d drivers for %s %d\n", len(drivers), series, s.Year)
+	}
+
+	return nil
+}
+
 func SyncSeason(ctx context.Context, pool *pgxpool.Pool, series models.Series, year int) error {
 	// --- seasons ---
 	seasons, err := ocb.FetchSeasons(string(series))

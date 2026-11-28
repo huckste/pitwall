@@ -7,6 +7,7 @@ import (
 	"io"
 	"net/http"
 	"os"
+	"time"
 )
 
 const baseURL = "https://api.ocblacktop.com/v1"
@@ -86,14 +87,30 @@ func FetchSeasonDrivers(sport, seasonID string) ([]SeasonDriver, error) {
 }
 
 func FetchSeasons(sport string) ([]Season, error) {
-	url := fmt.Sprintf("%s/%s/seasons?page=1&limit=10", baseURL, sport)
-	var parsed seasonsResponse
+	page := 1
+	var seasons []Season
 
-	if err := get(url, &parsed); err != nil {
-		return nil, err
+	for {
+
+		url := fmt.Sprintf("%s/%s/seasons?page=%d&limit=50", baseURL, sport, page)
+		var parsed seasonsResponse
+
+		if err := get(url, &parsed); err != nil {
+			return nil, err
+		}
+
+		seasons = append(seasons, parsed.Data...)
+
+		if page >= parsed.Meta.TotalPages {
+			break
+		}
+		page++
+
+		// pause inbetween pages to stay under the rate limit
+		time.Sleep(1100 * time.Millisecond)
 	}
 
-	return parsed.Data, nil
+	return seasons, nil
 }
 
 func FetchSeasonTeams(sport, seasonID string) ([]SeasonTeam, error) {

@@ -31,7 +31,7 @@ func main() {
 
 	log.Println("pitwall backend listening on :8080")
 
-	tracked := []models.Series{models.Formula1, models.Formula2, models.Formula3, models.IndyCar, models.FormulaE}
+	tracked := []models.Series{models.Formula1, models.IndyCar, models.WEC, models.MotoGP, models.WRC, models.NASCAR}
 
 	go func() {
 		ticker := time.NewTicker(6 * time.Hour)
